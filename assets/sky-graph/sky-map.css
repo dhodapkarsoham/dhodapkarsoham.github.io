@@ -369,3 +369,82 @@
     gap: 2px;
   }
 }
+
+/* Data flow figure (_includes/sky-flow.html), styled like the model diagram. */
+.sky-flow {
+  margin: 32px 0 40px;
+  font-family: var(--font);
+}
+.sky-flow svg {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  overflow: visible;
+}
+.sky-flow-edges path {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.sky-flow-head {
+  fill: var(--muted);
+}
+.sky-flow-edge-labels text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.sky-flow-box rect {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.sky-flow-key rect {
+  stroke: var(--ink);
+}
+.sky-flow-box text {
+  text-anchor: middle;
+}
+.sky-flow-title {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+.sky-flow-mono {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}
+.sky-flow-sub {
+  fill: var(--muted);
+  font-size: 13px;
+}
+.sky-flow figcaption {
+  max-width: 640px;
+  margin: 14px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 580px) {
+  /* The SVG scales down to ~55%, so draw its text larger to stay readable. */
+  .sky-flow-title {
+    font-size: 21px;
+  }
+  .sky-flow-sub {
+    font-size: 17px;
+  }
+  .sky-flow-edge-labels text {
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
+}
+.sky-flow-edge-labels .sky-flow-end {
+  text-anchor: end;
+}
+.sky-flow-edge-labels .sky-flow-start {
+  text-anchor: start;
+}

@@ -5,64 +5,52 @@ tags: [Neo4j, Relate, Astronomy, Cypher]
 description: "Stars, constellations and every confirmed exoplanet in one graph, queried live in your browser with Relate."
 ---
 
-> **Work in progress.** The sky map and its live queries are ready to explore, and the steps for querying the graph with your own agent are tested. The writing around them is still being drafted and may change.
+Most of my week goes to helping teams decide whether a graph fits their problem. The idea is rarely the hurdle. The setup is: a server to provision, an account to create, a security review before a single row of real data goes in.
 
-{% comment %}
-TODO(intro): Why the sky is a graph: stars joined by stick figures, planets orbiting stars, discoveries tied to missions and methods. Mention that everything below runs in the browser.
-{% endcomment %}
+On November 11, at [NODES 2026](https://neo4j.com/nodes/), Neo4j launched [Relate](https://relatedb.ai/), an open-source embedded graph database that removes that hurdle. It runs inside whatever you're building: a library in Python, JavaScript, Rust, Java, Go or Swift, a command-line tool, or WebAssembly in a browser. There's no server and no signup, and it speaks Cypher, the same query language as [Neo4j](https://neo4j.com/).
 
-_Intro placeholder._
+I wanted to feel that from the user's side, so I picked a dataset I love: the night sky. One file, `sky.rl`, holds every naked-eye star, every confirmed exoplanet, the 88 constellations and the missions that found those worlds. An agent built it, any agent can query it, and it powers the map below with no server behind this page.
 
-The whole graph lives in one file, `sky.rl`. An agent built it, any agent can query it, and the same graph, read out of that file, powers the map below for human readers, running in your browser with no server.
+*Disclosure: I'm a Solutions Engineer at Neo4j. This is a personal project, and the opinions (and any bugs) are mine.*
+
+## The sky, live in your browser
 
 {% include sky-map.html %}
+
+Everything above runs on your machine. Browsers can't open a `.rl` file directly, so the page loads a 2 MB export of `sky.rl` into an in-memory Relate database, compiled to WebAssembly and running in a Web Worker. It's ready in about two seconds, and your queries never leave your computer.
+
+{% include sky-flow.html %}
+
+One file, built once by an agent, serves both audiences: the map for people, and an MCP server for agents. Neither needs a server of mine.
 
 ## The graph
 
 {% include sky-model.html %}
 
-{% comment %}
-TODO: Walk through the model. Facts for reference:
-     Nodes: Star (16,846), Planet (6,473), Constellation (88), Mission (73), Method (11).
-     Relationships: (:Star)-[:IN]->(:Constellation), (:Star)-[:LINE_TO]->(:Star) for stick figures (743),
-     (:Star)-[:NEAR {ly}]->(:Star) for stars within 100 ly that are <= 10 ly apart (11,688),
-     (:Planet)-[:ORBITS]->(:Star), (:Planet)-[:FOUND_BY]->(:Mission), (:Planet)-[:DETECTED_VIA]->(:Method).
-     Planet.features: normalized 5-d vector (radius, mass, period, equilibrium temperature, insolation).
-{% endcomment %}
+The whole model fits on a whiteboard, which is how I start most customer conversations: five kinds of things and the connections between them.
 
-_Model placeholder._
+- **16,846 stars**: every star you can see with the naked eye (magnitude 6.5 or brighter), every star known to host a planet, and every catalogued star within 100 light-years of the Sun.
+- **6,473 planets**: each one `ORBITS` its star, was `FOUND_BY` one of 73 missions or observatories, and was `DETECTED_VIA` one of 11 methods.
+- **88 constellations**: every star sits `IN` one, and 743 `LINE_TO` links draw the stick figures on the map.
+- **11,688 `NEAR` links**: each joins two stars within 100 ly of the Sun that are at most 10 ly apart, with the distance stored on the link.
 
-The pipeline that builds the graph is on GitHub: [dhodapkarsoham/sky-graph](https://github.com/dhodapkarsoham/sky-graph).
+Each planet also carries a five-number fingerprint: radius, mass, orbital period, temperature and the starlight it receives, each scaled from 0 to 1. Comparing fingerprints tells you how alike two planets are. It's a likeness score, not a habitability index.
+
+Notice where the interesting data lives: on the connections. The distance sits on `NEAR`, just as the amount sits on a payment or the lead time on a supplier link in the models I build with customers. That's the part a table of rows struggles to express, and the part a graph makes easy to ask about.
 
 ## An agent built this graph
 
-> **Draft.** Facts reconstructed from the Claude Code session transcript and the sky-graph repo. To be rewritten in my voice.
+I didn't write the pipeline. I gave Claude Code one prompt, and with Relate's agent skill installed, it built, loaded and verified `sky.rl` in a single 26-minute session, about 22 minutes of it working on its own.
 
-{% comment %}
-Sources: Claude Code transcript for this project (2026-11-25, 11:40:32 to 12:06:36 PT) and sky-graph commit b56785c.
-Timeline (PT): 11:40 prompt; 11:40:52 Relate CLI + skill installed; 11:42 data fetched; 11:46 agent asks about the
-route gap, I answer 11:50; 11:54 first successful build of sky.rl; 12:04 verify.py; 12:05 run.sh end to end; 12:06 summary.
-59 tool calls in that stretch (46 shell commands, 6 files written with Write).
-The pipeline was committed later (12:35 PT) during the blog publishing work, together with export_web.py.
-{% endcomment %}
+That works because Relate is designed for an agent to pick up, not just a developer:
 
-I didn't write the pipeline behind this graph. I gave Claude Code one prompt: install [Relate](https://relatedb.ai) and its agent skill, combine three public datasets (HYG stars, NASA's confirmed planets, d3-celestial's constellation lines) into a single `sky.rl` file with the model above, give each planet a feature vector, prove it works with three queries, keep license notes for every dataset, and don't build a web page yet.
+- **It installs itself.** One command adds the CLI and a skill that teaches the agent Relate's commands, and `relate agent-context` gives the reference for the exact version installed.
+- **There's nothing to provision.** No server and no signup means nothing for an agent to get stuck on. The database is a single file it creates and queries, and you can commit it to git.
+- **It speaks Cypher.** Agents already know the language, so most of what this one fixed was in the data (a missing version tag, a split constellation, a duplicate star), not in learning the database.
+- **Its output is built for agents.** In agent mode, Relate returns compact results and errors that explain what to do next.
+- **It fits the agent you already use.** The skill installs into Claude Code, Cursor, Codex, Gemini CLI and others, and `relate serve` exposes any database to any MCP client.
 
-Twenty-six minutes later it had a working pipeline: four Python scripts (fetch, prepare, build, verify), a README, an attribution file and a 49 MB graph. Roughly 22 of those minutes were the agent working; the other 4 were it waiting on me.
-
-**What it did on its own.** It read Relate's install script before running it, then installed the CLI and the Claude Code skill (`relate skill install --agent claude-code`) and read the skill's notes on vector search and the Python client. Then it wrote and ran the scripts, and fixed what broke along the way:
-
-- The d3-celestial release tag it guessed (v0.7.35) didn't exist. It looked up the real one and pinned v0.7.32.
-- Serpens came through as two constellations (head and tail). It merged them to get the expected 88.
-- Loading missions hit a uniqueness constraint because some facility names repeat. It de-duplicated them.
-- A nearby planet host, GJ 9066, showed up twice because it didn't cross-match to its HYG entry. It widened the match radius for nearby stars and re-checked.
-- Writing the single-file bundle took two tries: a temporary name without `.rl` made a directory store, and `db.checkpoint` wasn't callable from Python, so it switched to `flush()` plus the CLI's `.checkpoint`. {% comment %}TODO: db.checkpoint was listed by SHOW PROCEDURES in the CLI but failed from Python. I don't know why; confirm with the Relate team before saying more.{% endcomment %}
-- Its first route query, Relate's `SHORTEST` with a per-hop filter, got exponentially slower with each extra hop: 0.25 s at 6 hops, about 7 s at 8, and it timed out at 10. It worked that out by timing bounded variants, then moved the route search to Dijkstra in Python and used Cypher to confirm every hop.
-- It also caught its own mistakes: a count of reachable stars that included the Sun, and a README line, written from memory, that listed Wolf 359 as reachable when it isn't.
-
-**Where I stepped in.** Once. The 6 ly route I asked for doesn't exist in this data. With only naked-eye stars and planet hosts, the shortest possible longest jump was 13.6 ly. The agent stopped and asked, offering three options. I picked its recommendation: add every HYG star within 100 ly of the Sun and report both answers, so the strict query still returns no route but a relaxed route exists from 8.2 ly.
-
-{% comment %}TODO: my take. Did I read every line? What would I have done differently by hand? How much did the skill matter?{% endcomment %}
+I stepped in exactly once. The 6-light-year route I'd asked for doesn't exist, so the agent stopped, explained why, and offered three options. I took its recommendation of adding every catalogued star within 100 ly and report both the strict and the relaxed answers.
 
 Two pieces of the Cypher it wrote. The `NEAR` links, loaded in batches from Python ([build.py](https://github.com/dhodapkarsoham/sky-graph/blob/main/pipeline/build.py)):
 
@@ -82,16 +70,23 @@ RETURN count(DISTINCT x) AS reachable, max(x.dist_ly) AS farthest_from_sun_ly,
        collect(DISTINCT x.name) AS stars
 ```
 
-## Query 1: a road trip to TRAPPIST-1
+**My take:**
 
-{% comment %}
-TODO: Shortest route from the Sun to TRAPPIST-1 with jumps <= 6 ly.
-     Result: no route; only 5 stars are reachable (Proxima Centauri, Rigil Kentaurus, Toliman, Barnard's Star, Ross 154).
-     The smallest workable jump is 8.21 ly; at <= 8.5 ly the route is 19 jumps / 124.4 ly via Barnard's Star,
-     Ross 154, Lacaille 8760, GJ 876 ... and detours out to ~56 ly. HYG misses many faint red dwarfs.
-{% endcomment %}
+- **I reviewed results more than lines.** I checked the counts and the three answers against what I know of the sky, and skimmed the scripts. I also tried running some more interesting Cypher queries on my own.
+- **By hand, I'd have hit the same snags, just slower.** The missing version tag, the split Serpens and the duplicate star are data problems, and I'd have spent an evening on them instead of 22 minutes.
+- **The skill did the quiet work.** The agent read it before writing code, so most of what it fixed was about the data, not about Relate. Same lesson as `SKY.md` below: agents do far better when the tool ships its own instructions.
 
-_Query 1 placeholder._
+## Three questions only a graph answers well
+
+Each of these is a question I hear in some form from customers, dressed up in starlight. The Cypher for each is in the tabs on the map above, so you can run it yourself.
+
+### Query 1: Can you hop from the Sun to TRAPPIST-1?
+
+TRAPPIST-1 is a small red star 40.5 light-years away with seven Earth-sized planets. Suppose your ship can only jump 6 light-years at a time. Is there a route?
+
+No. A 6-light-year ship can reach just five stars: Proxima Centauri, Rigil Kentaurus and Toliman (the Alpha Centauri pair), Barnard's Star and Ross 154. Then it's stuck. The smallest jump that works is 8.21 ly. Allow 8.5 ly and the trip takes 19 jumps and 124.4 ly: Sun → Barnard's Star → Ross 154 → Lacaille 8760 → GJ 876 → and onward, detouring out to about 56 ly before swinging back in. One caveat: star catalogs miss many faint red dwarfs, so the real neighborhood probably has more stepping stones.
+
+Relate's `SHORTEST` path with a rule on every hop got exponentially slower as routes grew, so the agent computed routes in Python and confirmed each hop with Cypher. At real scale, this is where I'd reach for Neo4j's [Graph Data Science](https://neo4j.com/product/graph-data-science/) library, which ships weighted shortest-path algorithms built for exactly this.
 
 ```cypher
 MATCH (sun:Star {name: 'Sun'}), (t:Star {name: 'TRAPPIST-1'})
@@ -99,15 +94,13 @@ MATCH p = SHORTEST 1 (sun)-[r:NEAR WHERE r.ly <= 6]-+(t)
 RETURN [n IN nodes(p) | n.name] AS route
 ```
 
-## Query 2: Earth-like planets you can point at
+**Where this shows up at work:** any "can we get from A to B under a constraint?" question. Shipments routed only through lanes under a capacity limit, network paths that avoid a failing link, money moving through accounts under a reporting threshold. A path with a rule on every step is a graph question.
 
-{% comment %}
-TODO: Top 10 Earth-like planets whose host star is visible to the naked eye, with constellation.
-     Result: tau Cet h and f (Cetus) lead, then HD 20794 e/d/f (82 Eridani). Similarity is euclidean distance
-     on the feature vector, so it is a likeness score, not a habitability index.
-{% endcomment %}
+### Query 2: Earth-like planets you can point at
 
-_Query 2 placeholder._
+Which planets most resemble Earth and orbit a star you can see without a telescope? The query ranks every planet by how close its fingerprint is to Earth's, then follows `ORBITS` to its star and `IN` to its constellation, keeping only naked-eye stars.
+
+τ Ceti h and τ Ceti f lead, around Tau Ceti in Cetus, 11.9 ly away. Next come HD 20794 e, d and f, orbiting 82 Eridani in Eridanus, 19.7 ly away. Then HD 219134 f and d in Cassiopeia, τ Ceti g, and HD 136352 d in Lupus. From a dark site, you can find Tau Ceti and 82 Eridani yourself.
 
 ```cypher
 MATCH (p:Planet)-[:ORBITS]->(s:Star {naked_eye: true})-[:IN]->(c:Constellation)
@@ -117,15 +110,22 @@ RETURN p.name, s.name, c.name, similarity
 ORDER BY similarity DESC LIMIT 10
 ```
 
-## Query 3: where and how we found them
+**Where this shows up at work:** "find things like this one that are also connected to that." Products like the one a customer viewed that are in stock near them, customer records that look alike and share an address, transactions that resemble a known fraud pattern and touch a flagged account. Similarity alone returns lookalikes; the connections make them relevant. Relate lets one Cypher statement combine similarity search with following connections, so there's no second store to glue on.
 
-{% comment %}
-TODO: Planet counts by constellation, and by discovery method per decade.
-     Result: Cygnus 1,683 and Lyra 1,062 (Kepler field), Draco 319, Sagittarius 239 (microlensing toward the bulge).
-     Transits dominate from the 2010s on (3,078 that decade).
-{% endcomment %}
+### Query 3: Where the worlds are, and how we found them
 
-_Query 3 placeholder._
+Count planets by their star's constellation and two names dominate: Cygnus with 1,683 and Lyra with 1,062. That's not where planets cluster; it's where the Kepler space telescope stared for four years. Draco follows with 319, and Sagittarius has 239, mostly found by microlensing toward the crowded center of our galaxy.
+
+The detection methods tell the same story over time:
+
+| Decade | Radial velocity | Transit |
+| --- | --- | --- |
+| 1990s | 27 | 0 |
+| 2000s | 285 | 60 |
+| 2010s | 462 | 3,078 |
+| 2020s (so far) | 430 | 1,662 |
+
+Transit took over in the 2010s, when Kepler, and later TESS, started catching planets as they crossed in front of their stars.
 
 ```cypher
 MATCH (p:Planet)-[:ORBITS]->(:Star)-[:IN]->(c:Constellation)
@@ -139,25 +139,23 @@ RETURN p.disc_decade AS decade, m.name AS method, count(p) AS planets
 ORDER BY decade, planets DESC
 ```
 
+**Where this shows up at work:** the map of planets is really a map of where we've looked. Customer data works the same way. Counting along connections, such as exposure by counterparty or incidents by owning team, often reveals the bias in how the data was collected before it reveals anything about the world.
+
 ## Bring your own agent
 
-The map above answers three questions I picked. To ask your own, give the graph to your agent. Relate can serve `sky.rl` as an [MCP](https://modelcontextprotocol.io) server, so Claude (or any MCP client) can read the schema and run Cypher against it directly.
+The map is for people. The same file works for agents too. `relate serve` turns `sky.rl` into a read-only MCP server with two tools, one to read the schema and one to run Cypher, so Claude, or any agent that speaks MCP, can answer questions about the sky in plain English. Writes are rejected, so nothing an agent does can change the data.
+
+I tested this with a fresh Claude Code session that had nothing but this server, asking the three questions above. With `SKY.md`, a one-page guide to the schema, it got all three right in four turns. Without it, it got two of three: it never found the planet fingerprints and invented its own Earth-likeness score.
+
+That's the lesson I'd pass on to any team putting agents on their data: **ship the meaning with the data.** A schema tells an agent what exists; a short guide tells it what things mean and which pitfalls to avoid. One short Markdown file fixed the one wrong answer.
 
 **1. Install Relate.**
-
-macOS or Linux:
 
 ```sh
 curl -sSfL https://relatedb.ai/install.sh | bash
 ```
 
-Windows (PowerShell):
-
-```powershell
-irm https://relatedb.ai/install.ps1 | iex
-```
-
-The binary lands in `~/.local/bin/relate` on macOS and Linux, and `%LOCALAPPDATA%\Programs\relate\relate.exe` on Windows. Check it with `relate --version`. I tested with Relate 1.3.0.
+The binary lands in `~/.local/bin/relate`. Check it with `relate --version`. I tested with Relate 1.3.0.
 
 **2. Build the graph yourself.** The pipeline fetches the three public datasets, builds `sky.rl` and checks it with the three queries above. It needs Python 3.9 or newer and takes a minute or two, most of it installing Python packages the first time.
 
@@ -165,16 +163,6 @@ The binary lands in `~/.local/bin/relate` on macOS and Linux, and `%LOCALAPPDATA
 git clone https://github.com/dhodapkarsoham/sky-graph.git
 cd sky-graph
 ./run.sh
-```
-
-On Windows, `run.sh` needs WSL or Git Bash. Or run its steps directly in PowerShell (I haven't tested this on Windows):
-
-```powershell
-git clone https://github.com/dhodapkarsoham/sky-graph.git
-cd sky-graph
-py -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-foreach ($step in "fetch", "prepare", "build", "verify") { .venv\Scripts\python pipeline\$step.py }
 ```
 
 You end up with `sky-graph/sky.rl`, about 49 MB. The star catalog and constellation lines are pinned to fixed versions, but the planet list comes live from the NASA Exoplanet Archive, so a later build will have a few more planets than the 6,473 in mine.
@@ -208,7 +196,7 @@ claude mcp add sky -- relate serve --database /absolute/path/to/sky.rl --mcp std
 }
 ```
 
-On Windows, `command` is `C:\\Users\\you\\AppData\\Local\\Programs\\relate\\relate.exe` (with doubled backslashes in JSON). Restart Claude Desktop, then attach SKY.md to your first message.
+Restart Claude Desktop, then attach SKY.md to your first message.
 
 **5. Ask it something.** Start with these three:
 
@@ -226,9 +214,36 @@ Tested 2026-11-30 with relate 1.3.0 and Claude Code 2.1.332 (claude-sonnet-5-5, 
 - Claude Desktop config: NOT tested (same command and args as the tested Claude Code config).
 {% endcomment %}
 
+Relate's [agent quickstart](https://relatedb.ai/docs/get-started/agent-quickstart) covers setting it up for other agents, including Cursor, Codex and Gemini CLI.
+
+## Relate or Neo4j database (Aura/Enterprise Edition)?
+
+The question I'll get most after this post is "why not just use Neo4j?" My answer: they aren't rivals. **Neo4j is where your graph lives; Relate is where your graph travels.** The same Cypher runs on both, and the deployment shape decides which one you reach for.
+
+| If you need… | Reach for |
+| --- | --- |
+| A graph inside an app, notebook, browser page or agent sandbox, with nothing to host | [Relate](https://relatedb.ai/) |
+| A throwaway graph per task, per session or per agent | Relate |
+| Data that stays on the device, or works offline | Relate |
+| One graph that many users and services read and write at once | Neo4j: [AuraDB](https://neo4j.com/product/auradb/) or self-managed |
+| Large graphs, high availability and enterprise security | Neo4j: [AuraDB](https://neo4j.com/product/auradb/) or self-managed |
+| Graph algorithms at scale, such as weighted paths, centrality and communities | Neo4j [Graph Data Science](https://neo4j.com/product/graph-data-science/) or [Aura Graph Analytics](https://neo4j.com/product/aura-graph-analytics/) |
+
+This post sits firmly in the top half. It's a few thousand read-only records, one reader at a time, on a static site that can't run a server. Every reader gets a private copy, so there's nothing to scale, secure or keep running, and the page will still work years from now.
+
+The two also work together. You can pull a slice of a larger graph from Aura into Relate for a task and push results back, and existing Neo4j drivers and tools can connect to Relate over Bolt or HTTP. If this sky ever grows into a full survey catalog of more than a billion stars, it moves to Neo4j, and the queries come with it. Where Relate's Cypher differs from Neo4j's, the [docs list it](https://relatedb.ai/docs/reference/cypher/differences-from-neo4j/).
+
 ## What's next
 
-_Closing placeholder._
+This post is about a graph an agent built. The next one is about a graph an agent *keeps*: an observing companion that plans my stargazing sessions and remembers what I've seen, when, with what gear and under what sky. It will link that memory to this sky graph, so it can answer "what's up tonight that I haven't seen, near something I loved last month?" That's Relate's other big promise, memory with structure, and I want to see how far it goes.
+
+## Try it yourself
+
+- **Start with Relate:** [relatedb.ai](https://relatedb.ai/) has one-line install, the [docs](https://relatedb.ai/docs/), an in-browser [playground](https://relatedb.ai/playground/) and a [cookbook](https://relatedb.ai/cookbook/) of recipes. It's open source under Apache 2.0 on [GitHub](https://github.com/relatedb/relate).
+- **Read the launch post:** [Meet Relate by Neo4j](https://neo4j.com/blog/news/meet-relate-by-neo4j-an-embedded-database-for-ai-agents/), including a demo of an agent auditing a project's dependencies with a fleet of throwaway graphs.
+- **Build on this project:** the pipeline is at [sky-graph](https://github.com/dhodapkarsoham/sky-graph). Clone it, run `./run.sh` and you'll have your own `sky.rl` in under a minute.
+- **Join the hackathon:** the [Relate by Neo4j Hackathon](https://relate.devpost.com/) runs until December 11, with a Mac Studio for the winner. As a Neo4j employee I can't enter, so steal any idea in this post and go build it.
+- **When your graph outgrows one process:** [Neo4j AuraDB](https://console.neo4j.io/) has a free tier, and the same Cypher carries over.
 
 ---
 
