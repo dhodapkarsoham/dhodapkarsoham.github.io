@@ -183,7 +183,7 @@ relate serve --database /absolute/path/to/sky.rl --mcp stdio --read-only
 claude mcp add sky -- relate serve --database /absolute/path/to/sky.rl --mcp stdio --read-only
 ```
 
-**Claude Desktop** (same command, but I've only tested it in Claude Code): open Settings → Developer → Edit Config and add a `sky` server to `claude_desktop_config.json`. Use the full path to `relate`, because the desktop app doesn't see your shell's `PATH`.
+**Claude Desktop**: open Settings → Developer → Edit Config and add a `sky` server to `claude_desktop_config.json`. Use the full path to `relate`, because the desktop app doesn't see your shell's `PATH`.
 
 ```json
 {
