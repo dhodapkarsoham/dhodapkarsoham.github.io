@@ -2,7 +2,7 @@
 layout: post
 title: The night sky as a graph
 tags: [Neo4j, Relate, Astronomy, Cypher]
-description: "Stars, constellations and every confirmed exoplanet in one graph, queried live in your browser with Relate."
+description: "What I'd tell a customer about Relate, learned by mapping 16,846 stars."
 ---
 
 Most of my week goes to helping teams decide whether a graph fits their problem. The idea is rarely the hurdle. The setup is: a server to provision, an account to create, a security review before a single row of real data goes in.
@@ -167,7 +167,7 @@ cd sky-graph
 
 You end up with `sky-graph/sky.rl`, about 49 MB. The star catalog and constellation lines are pinned to fixed versions, but the planet list comes live from the NASA Exoplanet Archive, so a later build will have a few more planets than the 6,473 in mine.
 
-**3. Give your agent the guide.** [SKY.md]({{ '/assets/sky-graph/SKY.md' | relative_url }}){: download="SKY.md"} describes every label, relationship and property with units, the things that trip queries up, and five example questions with their Cypher. Save it next to `sky.rl` and hand it to your agent. When I tested without it, Claude found the right answers to two of the three questions below, but never found the planets' feature vector and made up its own Earth-likeness score. With SKY.md it answered all three correctly in four turns.
+**3. Give your agent the guide.** [SKY.md]({{ '/assets/sky-graph/SKY.md' | relative_url }}){: download="SKY.md"} describes every label, relationship and property with units, the things that trip queries up, and five example questions with their Cypher. Save it next to `sky.rl` and hand it to your agent.
 
 **4. Serve it read-only over MCP.**
 
@@ -183,7 +183,7 @@ relate serve --database /absolute/path/to/sky.rl --mcp stdio --read-only
 claude mcp add sky -- relate serve --database /absolute/path/to/sky.rl --mcp stdio --read-only
 ```
 
-**Claude Desktop**: open Settings → Developer → Edit Config and add a `sky` server to `claude_desktop_config.json`. Use the full path to `relate`, because the desktop app doesn't see your shell's `PATH`.
+**Claude Desktop** (same command, but I've only tested it in Claude Code): open Settings → Developer → Edit Config and add a `sky` server to `claude_desktop_config.json`. Use the full path to `relate`, because the desktop app doesn't see your shell's `PATH`.
 
 ```json
 {
@@ -241,7 +241,7 @@ This post is about a graph an agent built. The next one is about a graph an agen
 
 - **Start with Relate:** [relatedb.ai](https://relatedb.ai/) has one-line install, the [docs](https://relatedb.ai/docs/), an in-browser [playground](https://relatedb.ai/playground/) and a [cookbook](https://relatedb.ai/cookbook/) of recipes. It's open source under Apache 2.0 on [GitHub](https://github.com/relatedb/relate).
 - **Read the launch post:** [Meet Relate by Neo4j](https://neo4j.com/blog/news/meet-relate-by-neo4j-an-embedded-database-for-ai-agents/), including a demo of an agent auditing a project's dependencies with a fleet of throwaway graphs.
-- **Build on this project:** the pipeline is at [sky-graph](https://github.com/dhodapkarsoham/sky-graph). Clone it, run `./run.sh` and you'll have your own `sky.rl` in under a minute.
+- **Build on this project:** the pipeline is at [sky-graph](https://github.com/dhodapkarsoham/sky-graph). Clone it, run `./run.sh` and you'll have your own `sky.rl` in a minute or two.
 - **Join the hackathon:** the [Relate by Neo4j Hackathon](https://relate.devpost.com/) runs until December 11, with a Mac Studio for the winner. As a Neo4j employee I can't enter, so steal any idea in this post and go build it.
 - **When your graph outgrows one process:** [Neo4j AuraDB](https://console.neo4j.io/) has a free tier, and the same Cypher carries over.
 
