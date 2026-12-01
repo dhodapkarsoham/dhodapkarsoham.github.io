@@ -5,7 +5,7 @@ tags: [Neo4j, Relate, Astronomy, Cypher]
 description: "Stars, constellations and every confirmed exoplanet in one graph, queried live in your browser with Relate."
 ---
 
-> **Work in progress.** The sky map and its live queries are ready to explore; the writing around them is still being drafted.
+> **Work in progress.** The sky map and its live queries are ready to explore, and the steps for querying the graph with your own agent are tested. The writing around them is still being drafted and may change.
 
 {% comment %}
 TODO(intro): Why the sky is a graph: stars joined by stick figures, planets orbiting stars, discoveries tied to missions and methods. Mention that everything below runs in the browser.
