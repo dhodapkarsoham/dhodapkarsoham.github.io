@@ -1,0 +1,54 @@
+<link rel="stylesheet" href="{{ '/assets/sky-graph/sky-map.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<figure class="sky-flow">
+  <svg viewBox="0 0 600 500" role="img" aria-labelledby="sky-flow-title sky-flow-desc">
+    <title id="sky-flow-title">One file, two audiences</title>
+    <desc id="sky-flow-desc">Open data (the HYG star catalog, the NASA Exoplanet Archive and d3-celestial constellation lines) goes to Claude Code with the Relate skill, which builds sky.rl: one file, no server. sky.rl feeds the map in your browser, running Relate as WebAssembly in a Web Worker, for people; and your agent, through relate serve over MCP, read-only, with SKY.md, for agents.</desc>
+    <defs>
+      <marker id="sky-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="sky-flow-head" d="M0 0 10 5 0 10Z"/>
+      </marker>
+    </defs>
+
+    <g class="sky-flow-edges" fill="none" marker-end="url(#sky-flow-arrow)">
+      <path d="M300 122 L300 156"/>
+      <path d="M300 227 L300 261"/>
+      <path d="M268 332 L178 396"/>
+      <path d="M332 332 L422 396"/>
+    </g>
+    <g class="sky-flow-edge-labels">
+      <text class="sky-flow-end" x="220" y="362">for people</text>
+      <text class="sky-flow-start" x="380" y="362">for agents</text>
+    </g>
+
+    <g class="sky-flow-box">
+      <rect x="110" y="10" width="380" height="110" rx="14"/>
+      <text class="sky-flow-title" x="300" y="40">Open data</text>
+      <text class="sky-flow-sub" x="300" y="64">HYG star catalog</text>
+      <text class="sky-flow-sub" x="300" y="84">NASA Exoplanet Archive</text>
+      <text class="sky-flow-sub" x="300" y="104">d3-celestial constellation lines</text>
+    </g>
+    <g class="sky-flow-box">
+      <rect x="150" y="160" width="300" height="65" rx="14"/>
+      <text class="sky-flow-title" x="300" y="187">Claude Code</text>
+      <text class="sky-flow-sub" x="300" y="210">with the Relate skill</text>
+    </g>
+    <g class="sky-flow-box sky-flow-key">
+      <rect x="170" y="265" width="260" height="65" rx="14"/>
+      <text class="sky-flow-title sky-flow-mono" x="300" y="292">sky.rl</text>
+      <text class="sky-flow-sub" x="300" y="315">one file, no server</text>
+    </g>
+    <g class="sky-flow-box">
+      <rect x="20" y="400" width="260" height="90" rx="14"/>
+      <text class="sky-flow-title" x="150" y="428">Map in your browser</text>
+      <text class="sky-flow-sub" x="150" y="452">Relate (WebAssembly)</text>
+      <text class="sky-flow-sub" x="150" y="472">in a Web Worker</text>
+    </g>
+    <g class="sky-flow-box">
+      <rect x="320" y="400" width="260" height="90" rx="14"/>
+      <text class="sky-flow-title" x="450" y="428">Your agent</text>
+      <text class="sky-flow-sub" x="450" y="452">relate serve over MCP</text>
+      <text class="sky-flow-sub" x="450" y="472">read-only, with SKY.md</text>
+    </g>
+  </svg>
+  <figcaption>One file, two audiences: built once from open data by an agent, then read by people in the browser and by agents over MCP.</figcaption>
+</figure>
