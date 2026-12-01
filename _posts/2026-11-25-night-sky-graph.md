@@ -7,7 +7,7 @@ description: "What I'd tell a customer about Relate, learned by mapping 16,846 s
 
 {% include hackathon-cta.html %}
 
-Most of my week goes to helping teams decide whether a graph fits their problem. The idea is rarely the hurdle. The setup is: a server to provision, an account to create, a security review before a single row of real data goes in.
+Most of my week goes to helping teams decide whether a graph fits their problem, then data modeling, detailed architectures for scalability, HA and so on. The idea is rarely the hurdle. The setup is: a server to provision, an account to create, a security review before a single row of real data goes in.
 
 On November 11, at [NODES 2026](https://neo4j.com/nodes/), Neo4j launched [Relate](https://relatedb.ai/), an open-source embedded graph database that removes that hurdle. It runs inside whatever you're building: a library in Python, JavaScript, Rust, Java, Go or Swift, a command-line tool, or WebAssembly in a browser. There's no server and no signup, and it speaks Cypher, the same query language as [Neo4j](https://neo4j.com/).
 
