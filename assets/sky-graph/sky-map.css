@@ -448,3 +448,77 @@
 .sky-flow-edge-labels .sky-flow-start {
   text-anchor: start;
 }
+
+/* Hackathon call to action (_includes/hackathon-cta.html), in Relate's promo
+   colors from relatedb.ai: the same fill in both themes. */
+.relate-cta {
+  --relate-promo: #8fcb62;
+  --relate-on-promo: #0a1114;
+  margin: 0 0 32px;
+  padding: 18px 22px 20px;
+  border-radius: 12px;
+  background: var(--relate-promo);
+  color: var(--relate-on-promo);
+  font-family: var(--font);
+}
+.relate-cta[hidden] {
+  display: none;
+}
+.relate-cta p {
+  margin: 0;
+  color: inherit;
+}
+.relate-cta .relate-cta-kicker {
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.relate-cta .relate-cta-text {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.relate-cta .relate-cta-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-top: 12px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px;
+  background: var(--relate-on-promo);
+  color: var(--relate-promo);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+.relate-cta .relate-cta-join:hover {
+  opacity: 0.86;
+}
+.relate-cta .relate-cta-join:focus-visible {
+  outline: 2px solid var(--relate-on-promo);
+  outline-offset: 2px;
+}
+.relate-cta .relate-cta-join svg {
+  flex: none;
+  transition: transform 0.15s;
+}
+.relate-cta .relate-cta-join:hover svg {
+  transform: translateX(2px);
+}
+.relate-cta-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .relate-cta .relate-cta-join svg {
+    transition: none;
+  }
+}
