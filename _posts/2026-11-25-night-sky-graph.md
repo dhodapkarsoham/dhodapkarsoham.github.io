@@ -143,14 +143,7 @@ ORDER BY decade, planets DESC
 
 The map above answers three questions I picked. To ask your own, give the graph to your agent. Relate can serve `sky.rl` as an [MCP](https://modelcontextprotocol.io) server, so Claude (or any MCP client) can read the schema and run Cypher against it directly.
 
-**1. Download the graph and its guide.**
-
-- [sky.rl]({{ '/assets/sky-graph/sky.rl' | relative_url }}){: download="sky.rl"}: the graph, 49.1 MB. SHA-256 `38b4e5b7e5cec3308b9ad8a4240f7c503a4ae012ea7e9e13c2e6a96b9a16f50c`.
-- [SKY.md]({{ '/assets/sky-graph/SKY.md' | relative_url }}){: download="SKY.md"}: every label, relationship and property with units, the things that trip queries up, and five example questions with their Cypher.
-
-Hand SKY.md to your agent along with the graph. When I tested without it, Claude found the right answers to two of the three questions below, but never found the planets' feature vector and made up its own Earth-likeness score. With SKY.md it answered all three correctly in four turns.
-
-**2. Install Relate.**
+**1. Install Relate.**
 
 macOS or Linux:
 
@@ -166,7 +159,29 @@ irm https://relatedb.ai/install.ps1 | iex
 
 The binary lands in `~/.local/bin/relate` on macOS and Linux, and `%LOCALAPPDATA%\Programs\relate\relate.exe` on Windows. Check it with `relate --version`. I tested with Relate 1.3.0.
 
-**3. Serve it read-only over MCP.**
+**2. Build the graph yourself.** The pipeline fetches the three public datasets, builds `sky.rl` and checks it with the three queries above. It needs Python 3.9 or newer and takes a minute or two, most of it installing Python packages the first time.
+
+```sh
+git clone https://github.com/dhodapkarsoham/sky-graph.git
+cd sky-graph
+./run.sh
+```
+
+On Windows, `run.sh` needs WSL or Git Bash. Or run its steps directly in PowerShell (I haven't tested this on Windows):
+
+```powershell
+git clone https://github.com/dhodapkarsoham/sky-graph.git
+cd sky-graph
+py -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+foreach ($step in "fetch", "prepare", "build", "verify") { .venv\Scripts\python pipeline\$step.py }
+```
+
+You end up with `sky-graph/sky.rl`, about 49 MB. The star catalog and constellation lines are pinned to fixed versions, but the planet list comes live from the NASA Exoplanet Archive, so a later build will have a few more planets than the 6,473 in mine.
+
+**3. Give your agent the guide.** [SKY.md]({{ '/assets/sky-graph/SKY.md' | relative_url }}){: download="SKY.md"} describes every label, relationship and property with units, the things that trip queries up, and five example questions with their Cypher. Save it next to `sky.rl` and hand it to your agent. When I tested without it, Claude found the right answers to two of the three questions below, but never found the planets' feature vector and made up its own Earth-likeness score. With SKY.md it answered all three correctly in four turns.
+
+**4. Serve it read-only over MCP.**
 
 ```sh
 relate serve --database /absolute/path/to/sky.rl --mcp stdio --read-only
@@ -187,7 +202,7 @@ claude mcp add sky -- relate serve --database /absolute/path/to/sky.rl --mcp std
   "mcpServers": {
     "sky": {
       "command": "/Users/you/.local/bin/relate",
-      "args": ["serve", "--database", "/Users/you/Downloads/sky.rl", "--mcp", "stdio", "--read-only"]
+      "args": ["serve", "--database", "/Users/you/sky-graph/sky.rl", "--mcp", "stdio", "--read-only"]
     }
   }
 }
@@ -195,7 +210,7 @@ claude mcp add sky -- relate serve --database /absolute/path/to/sky.rl --mcp std
 
 On Windows, `command` is `C:\\Users\\you\\AppData\\Local\\Programs\\relate\\relate.exe` (with doubled backslashes in JSON). Restart Claude Desktop, then attach SKY.md to your first message.
 
-**4. Ask it something.** Start with these three:
+**5. Ask it something.** Start with these three:
 
 - Which planets are most Earth-like, and in which constellations are their host stars?
 - What's the shortest route from the Sun to TRAPPIST-1 with jumps of 6 ly or less?
@@ -219,7 +234,7 @@ _Closing placeholder._
 
 ### Data and credits
 
-- **Stars:** [HYG Database v4.4](https://codeberg.org/astronexus/hyg) by David Nash (astronexus), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The graph data served with this post (`sky.rl` and `sky-graph.json`) adapts HYG and is shared under the same license.
+- **Stars:** [HYG Database v4.4](https://codeberg.org/astronexus/hyg) by David Nash (astronexus), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The graph data served with this post (`sky-graph.json`) and any `sky.rl` you build from the pipeline adapt HYG, so they fall under the same license.
 - **Planets:** [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu), Planetary Systems Composite Parameters table ([doi:10.26133/NEA13](https://doi.org/10.26133/NEA13)), accessed November 25, 2026. This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program.
 - **Constellation lines:** [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn, BSD 3-Clause License.
 - **Database:** [Relate](https://relatedb.ai) by Neo4j, compiled to WebAssembly, Apache 2.0. Full license notes are in [LICENSES.txt]({{ '/assets/sky-graph/LICENSES.txt' | relative_url }}).

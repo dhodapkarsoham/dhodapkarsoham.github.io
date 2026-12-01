@@ -1,8 +1,18 @@
 # sky.rl: the night sky as a graph
 
-A single-file [Relate](https://relatedb.ai) graph database (Relate 1.3.0, openCypher). It holds every naked-eye star, every confirmed exoplanet and its host star, the 88 constellations with their stick figures, and links between nearby stars. Built by the pipeline at https://github.com/dhodapkarsoham/sky-graph from data snapshotted on 2026-11-25.
+A single-file [Relate](https://relatedb.ai) graph database (Relate 1.3.0, openCypher). It holds every naked-eye star, every confirmed exoplanet and its host star, the 88 constellations with their stick figures, and links between nearby stars. Built by the pipeline at https://github.com/dhodapkarsoham/sky-graph. Counts and answers below come from a build on 2026-11-25. The star catalog and constellation lines are pinned, but planets come live from the NASA Exoplanet Archive, so a later build has slightly more planets.
 
 Read this before you write a query. Facts below were checked against the file with `get_schema` (sample size -1) and direct queries.
+
+## Build it
+
+Needs the Relate CLI 1.3.0 and Python 3.9+.
+
+```sh
+git clone https://github.com/dhodapkarsoham/sky-graph.git
+cd sky-graph
+./run.sh          # fetch -> prepare -> build -> verify; writes ./sky.rl
+```
 
 ## Serve it to an agent
 
