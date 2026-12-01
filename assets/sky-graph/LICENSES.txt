@@ -11,9 +11,9 @@ relate/ (relate.js, relate_bg.wasm, snippets/)
   Unmodified copy of the npm package files
   (sha512 integrity 8jjuA1w7WUWF8gTFybsoRiEpzCZIKeI3nlidAgF4uqsiV4KmXEDcFiwznzNCvDa+sV4iSQQx993tOy5AHkbRnQ==).
 
-sky-graph.json
+sky-graph.json and SKY.md
   An adaptation of three datasets, built by https://github.com/dhodapkarsoham/sky-graph.
-  Because it adapts HYG, this file as a whole is licensed under
+  Because they adapt HYG, these files as a whole are licensed under
   CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 
   - HYG Database v4.4 by David Nash (astronexus), CC BY-SA 4.0.
