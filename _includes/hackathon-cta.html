@@ -1,0 +1,13 @@
+<link rel="stylesheet" href="{{ '/assets/sky-graph/sky-map.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<aside class="relate-cta" aria-label="Relate by Neo4j Hackathon" data-ends="2026-12-12T02:00:00Z">
+  <p class="relate-cta-kicker">Win a Mac Studio</p>
+  <p class="relate-cta-text">Join the Relate by Neo4j Hackathon and build something with Relate, like the graph in this post. Submissions close December&nbsp;11.</p>
+  <a class="relate-cta-join" href="https://relate.devpost.com/" target="_blank" rel="noopener">Join the hackathon<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="relate-cta-sr"> (opens in a new tab)</span></a>
+</aside>
+<script>
+  /* Take the banner down once submissions close (Dec 11, 6:00 pm PST). */
+  (function () {
+    var el = document.currentScript.previousElementSibling;
+    if (el && Date.now() > Date.parse(el.dataset.ends)) el.hidden = true;
+  })();
+</script>

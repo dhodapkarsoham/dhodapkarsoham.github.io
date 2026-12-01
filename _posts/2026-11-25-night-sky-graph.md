@@ -5,6 +5,8 @@ tags: [Neo4j, Relate, Astronomy, Cypher]
 description: "What I'd tell a customer about Relate, learned by mapping 16,846 stars."
 ---
 
+{% include hackathon-cta.html %}
+
 Most of my week goes to helping teams decide whether a graph fits their problem. The idea is rarely the hurdle. The setup is: a server to provision, an account to create, a security review before a single row of real data goes in.
 
 On November 11, at [NODES 2026](https://neo4j.com/nodes/), Neo4j launched [Relate](https://relatedb.ai/), an open-source embedded graph database that removes that hurdle. It runs inside whatever you're building: a library in Python, JavaScript, Rust, Java, Go or Swift, a command-line tool, or WebAssembly in a browser. There's no server and no signup, and it speaks Cypher, the same query language as [Neo4j](https://neo4j.com/).
@@ -242,7 +244,7 @@ This post is about a graph an agent built. The next one is about a graph an agen
 - **Start with Relate:** [relatedb.ai](https://relatedb.ai/) has one-line install, the [docs](https://relatedb.ai/docs/), an in-browser [playground](https://relatedb.ai/playground/) and a [cookbook](https://relatedb.ai/cookbook/) of recipes. It's open source under Apache 2.0 on [GitHub](https://github.com/relatedb/relate).
 - **Read the launch post:** [Meet Relate by Neo4j](https://neo4j.com/blog/news/meet-relate-by-neo4j-an-embedded-database-for-ai-agents/), including a demo of an agent auditing a project's dependencies with a fleet of throwaway graphs.
 - **Build on this project:** the pipeline is at [sky-graph](https://github.com/dhodapkarsoham/sky-graph). Clone it, run `./run.sh` and you'll have your own `sky.rl` in a minute or two.
-- **Join the hackathon:** the [Relate by Neo4j Hackathon](https://relate.devpost.com/) runs until December 11, with a Mac Studio for the winner. As a Neo4j employee I can't enter, so steal any idea in this post and go build it.
+- **Join the hackathon:** the [Relate by Neo4j Hackathon](https://relate.devpost.com/) runs until December 11, with a Mac Studio for the winner.
 - **When your graph outgrows one process:** [Neo4j AuraDB](https://console.neo4j.io/) has a free tier, and the same Cypher carries over.
 
 ---
