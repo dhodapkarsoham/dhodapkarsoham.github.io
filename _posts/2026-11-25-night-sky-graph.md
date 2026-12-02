@@ -1,6 +1,6 @@
 ---
 layout: post
-title: The night sky as a graph
+title: The night sky as a graph, with Relate by Neo4j
 tags: [Neo4j, Relate, Astronomy, Cypher]
 description: "What I'd tell a customer about Relate, learned by mapping 16,846 stars."
 permalink: /night-sky-graph-neo4j-relate/
