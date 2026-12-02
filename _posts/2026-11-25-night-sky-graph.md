@@ -22,7 +22,7 @@ I wanted to feel that from the user's side, so I picked a dataset I love: the ni
 
 {% include sky-map.html %}
 
-Everything above runs on your machine. Browsers can't open a `.rl` file directly, so the page loads a 2 MB export of `sky.rl` into an in-memory Relate database, compiled to WebAssembly and running in a Web Worker. It's ready in about two seconds, and your queries never leave your computer.
+Everything above runs on your machine. Browsers can't open a `.rl` file directly, so the page loads a 2 MB export of `sky.rl`, with just the fields the map needs, into an in-memory Relate database, compiled to WebAssembly and running in a Web Worker. It's usually ready in a few seconds, depending on your connection and device, and your queries never leave your computer.
 
 {% include sky-flow.html %}
 
@@ -99,7 +99,7 @@ MATCH p = SHORTEST 1 (sun)-[r:NEAR WHERE r.ly <= 6]-+(t)
 RETURN [n IN nodes(p) | n.name] AS route
 ```
 
-**Where this shows up at work:** any "can we get from A to B under a constraint?" question. Shipments routed only through lanes under a capacity limit, network paths that avoid a failing link, money moving through accounts under a reporting threshold. A path with a rule on every step is a graph question.
+**Where this shows up at work:** any question of the form "can we get from A to B under a constraint?" Think of shipments routed only through lanes under a capacity limit, network paths that avoid a failing link, or money moving through accounts under a reporting threshold. A path with a rule on every step is a graph question.
 
 ### Query 2: Earth-like planets you can point at
 
@@ -115,7 +115,7 @@ RETURN p.name, s.name, c.name, similarity
 ORDER BY similarity DESC LIMIT 10
 ```
 
-**Where this shows up at work:** "find things like this one that are also connected to that." Products like the one a customer viewed that are in stock near them, customer records that look alike and share an address, transactions that resemble a known fraud pattern and touch a flagged account. Similarity alone returns lookalikes; the connections make them relevant. Relate lets one Cypher statement combine similarity search with following connections, so there's no second store to glue on.
+**Where this shows up at work:** any question of the form "find things like this one that are also connected to that." Think of products like the one a customer viewed that are in stock near them, customer records that look alike and share an address, or transactions that resemble a known fraud pattern and touch a flagged account. Similarity alone returns lookalikes; the connections make them relevant. Relate lets one Cypher statement combine similarity search with following connections, so there's no second store to glue on.
 
 ### Query 3: Where the worlds are, and how we found them
 
@@ -170,7 +170,7 @@ cd sky-graph
 ./run.sh
 ```
 
-You end up with `sky-graph/sky.rl`, about 49 MB. The star catalog and constellation lines are pinned to fixed versions, but the planet list comes live from the NASA Exoplanet Archive, so a later build will have a few more planets than the 6,473 in mine.
+You end up with `sky-graph/sky.rl`, about 49 MB. That's much bigger than the 2 MB the map loads because the file also holds every catalog column, the indexes and the database's own storage overhead. The star catalog and constellation lines are pinned to fixed versions, but the planet list comes live from the NASA Exoplanet Archive, so a later build will have a few more planets than the 6,473 in mine.
 
 **3. Give your agent the guide.** [SKY.md]({{ '/assets/sky-graph/SKY.md' | relative_url }}){: download="SKY.md"} describes every label, relationship and property with units, the things that trip queries up, and five example questions with their Cypher. Save it next to `sky.rl` and hand it to your agent.
 
