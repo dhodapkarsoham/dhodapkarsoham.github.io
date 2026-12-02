@@ -10,6 +10,18 @@
   <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  {%- if page.share-img %}
+  <meta property="og:image" content="{{ page.share-img | absolute_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ page.share-img-alt | default: page.title | escape }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ page.share-img | absolute_url }}">
+  {%- elsif site.avatar %}
+  <meta property="og:image" content="{{ site.avatar | absolute_url }}">
+  <meta name="twitter:card" content="summary">
+  {%- endif %}
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/mark.svg' | relative_url }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | relative_url }}">
