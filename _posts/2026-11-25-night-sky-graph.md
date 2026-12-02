@@ -5,7 +5,7 @@ tags: [Neo4j, Relate, Astronomy, Cypher]
 description: "What I'd tell a customer about Relate, learned by mapping 16,846 stars."
 permalink: /night-sky-graph-neo4j-relate/
 share-img: /assets/sky-graph/night-sky-card.png
-share-img-alt: "A star map of the whole sky with constellation lines and planet-hosting stars in blue, titled The night sky as a graph, Relate by Neo4j"
+share-img-alt: "A star map of the whole sky on navy, with constellation lines and planet-hosting stars in blue, the Relate logo, and the title The night sky as a graph"
 redirect_from:
   - /2026-11-25-night-sky-graph/
 ---
