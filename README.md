@@ -1,6 +1,6 @@
 # Soham’s notebook
 
-A personal blog about graphs, data, AI, and life, published at https://dhodapkarsoham.github.io.
+A personal blog about graphs, data, AI, and life, published at https://sohamdhodapkar.com.
 
 ## Preview locally
 
